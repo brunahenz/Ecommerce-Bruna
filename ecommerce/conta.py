@@ -1,5 +1,15 @@
+
+from uuid import uuid4
+
+
 class Conta:
-    def __init__(self, nome: str, saldo_inicial: float = 0.0):
+    def __init__(
+        self,
+        nome: str,
+        saldo_inicial: float = 0.0,
+        id: str = None
+    ):
+        self.id = id if id is not None else str(uuid4())
         self.__nome = nome
         self.__saldo = float(saldo_inicial)
         self.__lancamentos = []
@@ -21,6 +31,7 @@ class Conta:
             raise ValueError("Esse lançamento já foi adicionado.")
 
         lancamento.aplicar(self)
+        lancamento.conta_id = self.id
         self.__lancamentos.append(lancamento)
 
     def depositar(self, valor: float) -> None:

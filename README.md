@@ -96,7 +96,7 @@ A interface define quais operações um repositório precisa oferecer, sem depen
 
 A injeção acontece nos casos de uso, que recebem o repositório pelo construtor. O Container, localizado em `ecommerce/composicao/container.py`, escolhe a implementação e monta as dependências necessárias.
 
-Também integrei nesse Container o serviço de importação do Módulo 4.
+Também integrei nesse Container o serviço de importação do Módulo 4, reunindo as dependências dos dois módulos em um único ponto de composição.
 
 ### Testes
 

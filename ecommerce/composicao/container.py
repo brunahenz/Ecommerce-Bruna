@@ -27,10 +27,15 @@ from ecommerce.exportador_relatorio import (
     ExportadorHTML,
 )
 from ecommerce.servico_importacao import ServicoImportacao
+from ecommerce.infraestrutura.barramento_em_memoria import BarramentoEmMemoria
+from ecommerce.dominio.eventos import LancamentoRegistrado
+from ecommerce.aplicacao.handlers.auditar_lancamento import AuditarLancamento
+from ecommerce.infraestrutura.auditoria_em_memoria import AuditoriaEmMemoria
 
+from ecommerce.aplicacao.handlers.notificar_lancamento import NotificarOrcamento
+from ecommerce.dominio.orcamento import Orcamento
 
 class Container:
-    """Ponto central de composição das dependências da aplicação."""
 
     def __init__(
         self,
@@ -51,14 +56,35 @@ class Container:
         else:
             raise ValueError("Tipo de armazenamento inválido.")
 
+        self.barramento = BarramentoEmMemoria()
+        self.auditoria = AuditoriaEmMemoria()
+
+        self.orcamentos = []
+        self.notificacoes = []
+
+        self.barramento.inscrever(
+    LancamentoRegistrado,
+    AuditarLancamento(self.auditoria)
+)
+
+        self.barramento.inscrever(
+    LancamentoRegistrado,
+    NotificarOrcamento(
+        self.repositorio,
+        self.orcamentos,
+        self.notificacoes
+    )
+)
+
         # Casos de uso do Módulo 5
-        self.cadastrar_lancamento = CadastrarLancamento(self.repositorio)
+        self.cadastrar_lancamento = CadastrarLancamento(self.repositorio, self.barramento)
         self.consultar_lancamento = ConsultarLancamento(self.repositorio)
         self.listar_lancamentos = ListarLancamentos(self.repositorio)
         self.listar_por_conta = ListarLancamentosPorConta(self.repositorio)
         self.listar_por_periodo = ListarLancamentosPorPeriodo(self.repositorio)
         self.atualizar_lancamento = AtualizarLancamento(self.repositorio)
         self.remover_lancamento = RemoverLancamento(self.repositorio)
+        
 
         # Exportador do Módulo 4
         if formato_relatorio == "csv":
